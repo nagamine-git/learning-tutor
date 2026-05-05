@@ -1,0 +1,108 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { AXES } from "../data/curriculum";
+import { INITIAL_AXIS_STATS } from "../data/initial-state";
+
+const ranked = AXES.map((a) => ({
+  axis: a,
+  dev: INITIAL_AXIS_STATS[a.id].deviation,
+})).sort((x, y) => y.dev - x.dev);
+---
+
+<Layout title="Learning Tutor — 9軸偏差値ベース学習">
+  <main class="min-h-screen px-6 py-12 max-w-5xl mx-auto">
+    <header class="mb-12">
+      <div class="text-xs font-semibold tracking-[0.2em] uppercase mb-3" style="color: var(--color-accent-bright);">
+        Personalized · Adaptive · Local-first
+      </div>
+      <h1 class="text-5xl font-bold tracking-tight mb-4 leading-tight">
+        AI時代に必要な<br />
+        <span style="background: linear-gradient(135deg, var(--color-accent), #00d68f); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+          理論基礎を構造化して再装填
+        </span>
+      </h1>
+      <p class="text-lg leading-relaxed max-w-2xl" style="color: var(--color-text-dim);">
+        55問の事前アセスメント結果から、9軸 (計算/型/メモリ/並行/永続化/境界/設計/プロセス/環境) を MECE に再構成。
+        Day 1 は <strong style="color: var(--color-text);">G ソフトウェア設計 + A 計算と効率性 + B 型システム</strong> の90分集中。
+      </p>
+    </header>
+
+    <div class="grid md:grid-cols-2 gap-6 mb-12">
+      <a
+        href="/focus"
+        class="block rounded-2xl p-6 hover:scale-[1.01] transition-transform cursor-pointer"
+        style="background: linear-gradient(135deg, var(--color-bg-card) 0%, rgba(108, 92, 231, 0.15) 100%); border: 1px solid var(--color-accent);"
+      >
+        <div class="flex items-baseline justify-between mb-3">
+          <span class="text-xs font-bold tracking-wider uppercase" style="color: var(--color-accent-bright);">
+            Day 1 / 7
+          </span>
+          <span class="text-xs" style="color: var(--color-text-dim);">90 min</span>
+        </div>
+        <h2 class="text-2xl font-bold mb-2">型と境界の3本柱</h2>
+        <p class="text-sm leading-relaxed mb-4" style="color: var(--color-text-dim);">
+          G 設計 (30min) → A 計算 (30min) → B 型 (21min) → Boss Battle (3min)
+        </p>
+        <div
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold"
+          style="background: var(--color-accent); color: white;"
+        >
+          ▶ セッション開始
+        </div>
+      </a>
+
+      <a
+        href="/tree"
+        class="block rounded-2xl p-6 hover:scale-[1.01] transition-transform cursor-pointer"
+        style="background: var(--color-bg-card); border: 1px solid var(--color-grid);"
+      >
+        <div class="text-xs font-bold tracking-wider uppercase mb-3" style="color: var(--color-text-dim);">
+          Curriculum
+        </div>
+        <h2 class="text-2xl font-bold mb-2">9軸 学習ツリー</h2>
+        <p class="text-sm leading-relaxed" style="color: var(--color-text-dim);">
+          全カリキュラムの MECE な詳細ツリーを参照。Day 2-7 で何を学ぶかが見える。
+        </p>
+      </a>
+    </div>
+
+    <section
+      class="rounded-2xl p-6"
+      style="background: var(--color-bg-card); border: 1px solid var(--color-grid);"
+    >
+      <h3 class="text-sm font-bold tracking-wider uppercase mb-4" style="color: var(--color-text-dim);">
+        ◯ 現在の偏差値ランキング (事前55問ベース)
+      </h3>
+      <div class="space-y-2">
+        {ranked.map(({ axis, dev }) => (
+          <div class="flex items-center gap-3">
+            <div class="w-10 text-2xl">{axis.emoji}</div>
+            <div class="flex-1">
+              <div class="flex items-baseline justify-between mb-1">
+                <span class="font-semibold">
+                  <span style="color: var(--color-accent-bright);">{axis.id}.</span> {axis.name}
+                </span>
+                <span class="text-sm tabular-nums font-mono" style={`color: ${dev >= 50 ? "var(--color-success)" : dev >= 35 ? "var(--color-warn)" : "var(--color-error)"};`}>
+                  {dev}
+                </span>
+              </div>
+              <div class="h-1.5 rounded-full overflow-hidden" style="background: var(--color-bg-elevated);">
+                <div
+                  class="h-full rounded-full"
+                  style={`width: ${dev}%; background: ${dev >= 50 ? "var(--color-success)" : dev >= 35 ? "var(--color-warn)" : "var(--color-error)"};`}
+                ></div>
+              </div>
+              <div class="text-[11px] mt-1" style="color: var(--color-text-dim);">
+                {axis.description}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <footer class="mt-16 text-center text-xs" style="color: var(--color-text-dim);">
+      Local-first · Data stays in your browser localStorage. No tracking.
+    </footer>
+  </main>
+</Layout>

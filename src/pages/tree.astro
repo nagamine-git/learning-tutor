@@ -1,0 +1,75 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { AXES } from "../data/curriculum";
+import { INITIAL_AXIS_STATS } from "../data/initial-state";
+---
+
+<Layout title="9軸学習ツリー">
+  <main class="min-h-screen px-6 py-12 max-w-5xl mx-auto">
+    <header class="mb-10">
+      <a href="/" class="text-xs hover:underline" style="color: var(--color-accent-bright);">← Home</a>
+      <h1 class="text-4xl font-bold mt-3 mb-2 tracking-tight">9軸 MECE 学習ツリー</h1>
+      <p class="text-sm" style="color: var(--color-text-dim);">
+        言語/フレームワーク非依存の普遍原理で再構成。各軸の現偏差値とサブトピックの全リスト。
+      </p>
+    </header>
+
+    <div class="space-y-5">
+      {AXES.map((axis) => {
+        const dev = INITIAL_AXIS_STATS[axis.id].deviation;
+        const tone = dev >= 50 ? "var(--color-success)" : dev >= 35 ? "var(--color-warn)" : "var(--color-error)";
+        return (
+          <section
+            class="rounded-2xl p-6"
+            style={`background: var(--color-bg-card); border: 1px solid var(--color-grid); border-left: 4px solid ${tone};`}
+          >
+            <header class="flex items-center justify-between mb-3 flex-wrap gap-3">
+              <div class="flex items-baseline gap-3">
+                <span class="text-3xl">{axis.emoji}</span>
+                <h2 class="text-xl font-bold">
+                  <span style={`color: ${tone};`}>{axis.id}.</span> {axis.name}
+                </h2>
+              </div>
+              <span class="font-mono text-lg tabular-nums" style={`color: ${tone};`}>
+                偏差値 {dev}
+              </span>
+            </header>
+            <p class="text-sm mb-4" style="color: var(--color-text-dim);">
+              {axis.description}
+            </p>
+            <div class="grid sm:grid-cols-2 gap-3">
+              {axis.subtopics.map((sub) => (
+                <div
+                  class="rounded-lg p-3"
+                  style="background: var(--color-bg-elevated);"
+                >
+                  <div class="text-sm font-semibold mb-1.5">
+                    <span class="font-mono" style="color: var(--color-accent-bright);">{sub.id}</span>
+                    {' '}{sub.name}
+                  </div>
+                  {sub.children && sub.children.length > 0 && (
+                    <ul class="text-xs space-y-1" style="color: var(--color-text-dim);">
+                      {sub.children.map((c) => (
+                        <li>· {c}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+
+    <footer class="mt-12 text-center">
+      <a
+        href="/focus"
+        class="inline-block px-6 py-3 rounded-xl font-semibold transition hover:opacity-90"
+        style="background: linear-gradient(135deg, var(--color-accent), var(--color-accent-bright)); color: white;"
+      >
+        Day 1 セッションへ →
+      </a>
+    </footer>
+  </main>
+</Layout>
