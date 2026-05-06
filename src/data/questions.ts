@@ -18,6 +18,12 @@ export const QUESTIONS: Question[] = [
       { label: "凝集度とは関係ない (結合度の問題)" },
     ],
     correctIdx: 1,
+    glossary: [
+      { term: "凝集度 (cohesion)", def: "**1つのモジュール内の要素**がどれくらい同じ目的に向かっているかの度合い。高いほど良い設計。" },
+      { term: "結合度 (coupling)", def: "**モジュール同士の依存**の強さ。低いほど良い設計 (片方の変更が他に波及しない)。" },
+      { term: "責務 (responsibility)", def: "そのモジュールが「やる仕事」のこと。検証/送信/保存などが別責務。" },
+      { term: "アクター (actor)", def: "そのモジュールに変更を要求してくる人/役割 (経理・HR など)。" },
+    ],
     explanation:
       "**凝集度 (cohesion)** は「**1つのモジュール内の要素が、どれくらい同じ目的に向かっているか**」の指標。OrderProcessor は『検証/在庫/メール/CSV』 と4つの異なる関心事を抱えているので **低凝集**。低凝集のクラスは、片方の変更が無関係な機能を壊すリスクが高い。\n\n対義語の **結合度 (coupling)** は「**モジュール同士の依存の強さ**」。\n- 高凝集 + 低結合 = 良い設計の北極星\n- 低凝集 + 高結合 = 触ると壊れる地獄",
     references: [
@@ -39,6 +45,16 @@ export const QUESTIONS: Question[] = [
       { label: "Content Coupling (内部に踏み込む / 最悪)", detail: "推奨は Data Coupling のみ" },
     ],
     correctIdx: 2,
+    glossary: [
+      { term: "結合度 (coupling)", def: "モジュール同士の依存の強さ。下に行くほど強く・悪い。" },
+      { term: "Data Coupling", def: "引数で素の値だけを渡す。最も弱く理想形。" },
+      { term: "Stamp Coupling", def: "構造体やオブジェクト全体を渡す。受け取り側が中身全部を知れてしまう。" },
+      { term: "Control Coupling", def: "フラグや種別で相手の挙動を切り替える (例: `doX(true)` で別動作)。" },
+      { term: "Common Coupling", def: "グローバル変数や共有状態を介して結合。" },
+      { term: "Content Coupling", def: "相手の private/内部実装に直接踏み込む。最悪。" },
+      { term: "具象クラス", def: "実装を持つ普通のクラス。↔ 抽象 (interface)。" },
+      { term: "DIP", def: "Dependency Inversion Principle = 依存性逆転の原則。具象でなく抽象に依存する。" },
+    ],
     explanation:
       "結合度には階層がある(弱い→強い):\n1. **Data Coupling** — 引数で値を渡すだけ (◎)\n2. **Stamp Coupling** — 構造体全体を渡す (△)\n3. **Control Coupling** — フラグで挙動を切り替える (△)\n4. **Common Coupling** — グローバル変数共有 (✗)\n5. **Content Coupling** — 内部実装に踏み込む (最悪)\n\nクラスの private に手を出したり、相手の internal state を直接いじるのが Content Coupling。これがあると相手の変更に常に巻き込まれる。\n\n**実務的な目標: Data Coupling だけにする**。それが DIP / インターフェース分離の動機。",
     references: [
@@ -59,6 +75,15 @@ export const QUESTIONS: Question[] = [
       { label: "クラスは1つの責務しか持たない" },
     ],
     correctIdx: 0,
+    glossary: [
+      { term: "DIP", def: "Dependency Inversion Principle = 依存性逆転の原則。SOLID の D。" },
+      { term: "高レベルモジュール", def: "ビジネスルール側 (注文処理など)。" },
+      { term: "低レベルモジュール", def: "I/O 側 (DB, HTTP, ファイル)。" },
+      { term: "抽象 (abstraction)", def: "「何ができるか」だけ宣言した契約 = interface / trait。実装を持たない。" },
+      { term: "詳細 (concrete)", def: "実装そのもの (PostgresRepo, S3Client など)。" },
+      { term: "DI コンテナ", def: "オブジェクトの依存関係を外から注入する仕組みを機械化したライブラリ。" },
+      { term: "Hexagonal Architecture", def: "DIP を全面適用してビジネスを内、I/O を外に置くアーキテクチャ (= ports & adapters)。" },
+    ],
     explanation:
       "**DIP の本質**:\n- 上位モジュール(ビジネスルール) は **下位モジュール(DB/HTTP/ファイル)** に直接依存しない\n- 両者とも **抽象 (インターフェース)** に依存する\n- そして抽象は詳細(具象)に依存してはいけない\n\nこれが「依存性逆転」の **逆転** が指すもの。図にすると:\n```\n[Business] ─→ [DB]     ←── 普通の依存\n[Business] ─→ [IRepo] ←─ [DB]  ←── DIP適用後\n```\nテストでDBをモックに差し替えられるのも、本番でDBを切り替えられるのも、すべてこの逆転のおかげ。**DIコンテナはこのパターンを機械化した道具**。",
     references: [
@@ -80,6 +105,12 @@ export const QUESTIONS: Question[] = [
       { label: "1ファイル1クラスにする" },
     ],
     correctIdx: 1,
+    glossary: [
+      { term: "SRP", def: "Single Responsibility Principle = 単一責任の原則。SOLID の S。" },
+      { term: "アクター (actor)", def: "そのモジュールに変更を要求してくる人/役割 (経理・HR・マーケなど)。" },
+      { term: "責務 (responsibility)", def: "「変更される理由」と等価。1モジュール = 1理由が SRP のゴール。" },
+      { term: "SOLID", def: "オブジェクト指向設計の5原則 (S: SRP / O: OCP / L: LSP / I: ISP / D: DIP)。" },
+    ],
     explanation:
       "Robert C. Martin (Uncle Bob) の定義:\n> A module should be responsible to one, and only one, **actor**.\n\nここでの **アクター** = 変更を要求してくる人/役割。たとえば:\n- 経理は「給与計算ロジック」の変更を要求する\n- HR は「勤怠ロジック」の変更を要求する\n\n両方を同じ Employee クラスに書くと、HR の変更で経理の機能が壊れるリスクが生まれる。「1つのアクターだけが変更要求の発信源」になるよう分割するのが SRP。\n\n「機能が1つだけ」「メソッドが1つだけ」は派生的な誤解で、本質ではない。",
     references: [
@@ -100,6 +131,13 @@ export const QUESTIONS: Question[] = [
       { label: "継承木は深くするほど良い" },
     ],
     correctIdx: 0,
+    glossary: [
+      { term: "OCP", def: "Open/Closed Principle = 開放/閉鎖原則。SOLID の O。" },
+      { term: "拡張に対して開く", def: "新しい振る舞いを **追加** できる構造になっている。" },
+      { term: "修正に対して閉じる", def: "既存コードに **手を入れずに** 済む。" },
+      { term: "Strategy パターン", def: "アルゴリズム/振る舞いを差し替え可能なオブジェクトとして注入する設計パターン。" },
+      { term: "Plugin パターン", def: "ホスト側が拡張点を公開し、外から実装を差し込む形。OCP実現の典型。" },
+    ],
     explanation:
       "OCP は **「機能追加で既存コードに手を入れずに済む」設計を目指せ** という原則。\n\n例: 決済方法を追加したい時\n- ❌ if/else で `if (method === 'paypal')` を増やしていく → 既存ファイル修正が必要\n- ✅ `PaymentStrategy` インターフェースを切り、`PaypalStrategy` クラスを **追加** するだけで済む\n\n実現手段は通常、抽象 (interface) + Strategy/Plugin パターン。 **DIPと地続き**。",
     references: [
@@ -120,6 +158,14 @@ export const QUESTIONS: Question[] = [
       { label: "メソッド名がキャメルケースとスネークケースで混ざっている" },
     ],
     correctIdx: 0,
+    glossary: [
+      { term: "LSP", def: "Liskov Substitution Principle = リスコフの置換原則。SOLID の L。" },
+      { term: "契約 (contract)", def: "メソッドが呼び出し側に約束する振る舞い (引数の制約・戻り値の保証)。" },
+      { term: "事前条件 (precondition)", def: "呼び出す **前** に成立しているべき条件 (引数 > 0 など)。子は緩めてOK、強めるとNG。" },
+      { term: "事後条件 (postcondition)", def: "呼び出した **後** に成立する保証 (戻り値 != null など)。子は強めてOK、緩めるとNG。" },
+      { term: "不変条件 (invariant)", def: "オブジェクトの状態が **常に** 満たすべき条件 (width > 0 など)。子は破ってはいけない。" },
+      { term: "is-a 関係", def: "「B は A の一種」と言える継承関係。**動作の互換性** で判定する (見た目が似ているだけではダメ)。" },
+    ],
     explanation:
       "**LSP**: 親クラスを使っているコードに、子クラスを差し込んでも **挙動が壊れない** こと。子は親の契約 (事前条件/事後条件/不変条件) を破ってはいけない。\n\nSquare/Rectangle の古典例:\n- Rectangle の不変条件: `setWidth(w)` → width だけ変わる、height は不変\n- Square がこれを継承して `setWidth(w)` で height も変える → **不変条件を破る**\n- → Rectangle を期待してた呼び出し側が壊れる\n\n対策: 「**形が同じ=継承していい** とは限らない」。Squareは Rectangle ではなく、独立した型として扱うのが正解。`is-a` 関係は数学的な分類ではなく **動作の互換性** で判定する。",
     references: [
@@ -174,6 +220,16 @@ export const QUESTIONS: Question[] = [
       { label: "増加率に大小関係はない (定数倍違うだけ)" },
     ],
     correctIdx: 0,
+    glossary: [
+      { term: "Big O 記法", def: "入力 N が大きい時の **増加率** でアルゴリズムの計算量を表す記法。定数倍は無視する。" },
+      { term: "O(1)", def: "**定数時間**。N に関係なく一定の処理 (ハッシュ参照など)。" },
+      { term: "O(log N)", def: "**対数時間**。N が10倍でも数手順しか増えない (二分探索)。" },
+      { term: "O(N)", def: "**線形時間**。N に比例して伸びる (1重ループ)。" },
+      { term: "O(N log N)", def: "**線形対数時間**。マージソート/クイックソートの平均。" },
+      { term: "O(N²)", def: "**二次時間**。N=2倍で 4倍 (二重ループ)。" },
+      { term: "O(2^N)", def: "**指数時間**。N=30 でも約10億回。" },
+      { term: "O(N!)", def: "**階乗時間**。N=10 で 360万、N=20 で約2.4京回。実用不可。" },
+    ],
     explanation:
       "Big O 早見表:\n```\nO(1)        定数              ハッシュ参照\nO(log N)    対数              二分探索\nO(N)        線形              ループ1回\nO(N log N)  線形対数          マージソート\nO(N²)       二次              二重ループ\nO(2^N)      指数              naive再帰でフィボナッチ\nO(N!)       階乗              全順列\n```\nN=1000の差:\n- O(N) = 1000\n- O(N²) = 1,000,000\n- O(2^N) ≈ 10^301 (宇宙の原子数より多い)\n\n「コードを見て O(?) が即わかる」のはエンジニアリングの基礎体力。",
     references: [
@@ -194,6 +250,14 @@ export const QUESTIONS: Question[] = [
       { label: "平均 O(1) / 最悪 O(1)" },
     ],
     correctIdx: 0,
+    glossary: [
+      { term: "HashMap / HashTable", def: "キーをハッシュ関数で配列添字に変換し O(1) で取得できるデータ構造。" },
+      { term: "ハッシュ関数", def: "任意のキーを固定長の数値 (添字) に変換する関数。" },
+      { term: "バケット (bucket)", def: "ハッシュ後に値を格納する配列の各スロット。" },
+      { term: "ハッシュ衝突", def: "異なるキーが同じバケットに入ること。リスト/木で連鎖する。" },
+      { term: "平均 / 最悪", def: "計算量は **平均** (典型ケース) と **最悪** (病的ケース) を分けて評価する。" },
+      { term: "Hash Collision DoS", def: "わざと衝突するキーを送りつけてサーバーを O(N) に落とす攻撃。" },
+    ],
     explanation:
       "HashMap (HashTable) の `get(key)`:\n- **平均 O(1)**: ハッシュ関数で直接バケット参照\n- **最悪 O(N)**: 全キーが同じバケットに衝突した場合 (= linked list を線形走査)\n\nこの最悪ケースを攻撃に使うのが **Hash Collision DoS** (2011年、PHP/Java/Pythonがやられた)。対策に Java は HashMap内部を Tree化 (= O(log N)) するなど工夫している。\n\nRust の `HashMap` は SipHash + ランダム化seed でこの攻撃に強い設計。",
     references: [
@@ -214,6 +278,12 @@ export const QUESTIONS: Question[] = [
       { label: "O(N log N) 再ソート後に先頭" },
     ],
     correctIdx: 0,
+    glossary: [
+      { term: "二分探索 (binary search)", def: "ソート済み配列で範囲を半分ずつ絞る探索。O(log N)。" },
+      { term: "単調性 (monotonicity)", def: "一度条件 P を満たしたら以降の要素も全部 P を満たす性質。二分探索の前提条件。" },
+      { term: "lower_bound / 境界探索", def: "条件を満たす **最小の位置** を返す二分探索の派生。" },
+      { term: "線形走査", def: "先頭から1個ずつ見ていく探索。O(N)。" },
+    ],
     explanation:
       "ソート済み + 単調性 (一度Pを満たしたら以降も満たす) があれば、**二分探索で境界を見つけられる**。計算量は O(log N)。\n\n応用範囲が広い:\n- 「APIレスポンスタイムが○ms以下になる最大スレッド数」\n- 「在庫が足りる最大注文数」\n\nRust なら `partition_point`、C++ なら `std::lower_bound`。",
     references: [
@@ -234,6 +304,15 @@ export const QUESTIONS: Question[] = [
       { label: "配列だけで解ける問題ならDPの出番" },
     ],
     correctIdx: 1,
+    glossary: [
+      { term: "DP (動的計画法)", def: "Dynamic Programming。**部分問題の解を保存して再利用** することで指数→多項式に計算量を落とす技法。" },
+      { term: "最適部分構造", def: "**部分問題の最適解を組み合わせれば全体の最適解になる** 性質。「半分だけ最適に解いて貼り合わせていい」という性質。" },
+      { term: "部分問題の重複", def: "同じ部分問題が **何度も現れる** こと (例: フィボナッチで `fib(5)` が 8回計算される)。" },
+      { term: "メモ化 (memoization)", def: "計算結果をキャッシュして再計算を避けるテクニック。DP の中核。" },
+      { term: "貪欲法 (Greedy)", def: "各ステップで **目先の最適** を選び続ける手法。最適部分構造は要るが、重複は不要な時に使う。" },
+      { term: "分割統治法 (Divide & Conquer)", def: "問題を **独立な** 部分問題に分けて解く手法 (マージソートなど)。重複しない時に向く。" },
+      { term: "O(N!)", def: "階乗オーダー。N=20 で約2.4京回。すべての順列を試す問題で出る。" },
+    ],
     explanation:
       "DP の2条件:\n\n**①最適部分構造**: 部分問題の最適解を組み合わせると全体の最適解になる\n**②部分問題の重複**: 同じ部分問題が何度も出てくる → メモ化で計算節約\n\n両方揃わないとDPの旨味が出ない:\n- 最適部分構造のみ → **貪欲法 (Greedy)** が向く\n- 重複なし最適部分構造 → **分割統治法 (Divide & Conquer)** が向く\n\n古典例: フィボナッチ → DP化で O(2^N) → O(N)。",
     references: [
@@ -254,6 +333,12 @@ export const QUESTIONS: Question[] = [
       { label: "O(log N) 二分探索" },
     ],
     correctIdx: 0,
+    glossary: [
+      { term: "未 sorted", def: "並び替えられていない (順序が保証されない) 状態。" },
+      { term: "情報理論的下限", def: "「これより速くは原理的に無理」という理論的限界。最小値探索は **N要素全部を見ないと無理**。" },
+      { term: "O(N)", def: "全要素を1回ずつ見る走査。1重ループ。" },
+      { term: "O(N log N)", def: "ソートが必要な操作の典型コスト。" },
+    ],
     explanation:
       "未sortedな配列の最小値: **O(N) が情報理論的下限**。すべての要素を最低1回見ないと、最小がそこにあるか判断できない。\n\n```ts\nconst min = arr.sort((a,b) => a-b)[0];  // O(N log N) ❌\nconst min = arr.reduce((a,b) => Math.min(a,b));  // O(N) ✅\n```",
     references: [
@@ -274,6 +359,13 @@ export const QUESTIONS: Question[] = [
       { label: "O(N²)" },
     ],
     correctIdx: 1,
+    glossary: [
+      { term: "計算量 (time complexity)", def: "入力サイズに対する処理回数の見積もり。Big O で表す。" },
+      { term: "ネストループ (入れ子ループ)", def: "for の中に for が入っている構造。計算量は **積** になる (外 N × 内 M = N×M)。" },
+      { term: "O(N + M)", def: "別々のループを順番に回した時の計算量 (足し算)。" },
+      { term: "O(N × M)", def: "ネストループの計算量 (掛け算)。" },
+      { term: "N+1 問題", def: "ループ内で都度 DB クエリを発行し、1+N 回の問い合わせになるアンチパターン。一括取得で解消。" },
+    ],
     explanation:
       "**入れ子ループ = 計算量は積になる**。外がN回、内が平均M回 → 全体 N×M 回。\n\nこのパターン自体は問題ないが、ループ内でDBクエリを発行すると瞬間的にN+1問題化する。**対策**: 全 productId を集めて一括 IN クエリ → O(1)クエリ + O(N×M) メモリ処理に。",
     references: [
@@ -332,6 +424,12 @@ export const QUESTIONS: Question[] = [
       { label: "違いはなく、両方とも同じ意味論" },
     ],
     correctIdx: 1,
+    glossary: [
+      { term: "型システム", def: "コンパイル時に値の整合性をチェックする仕組み。" },
+      { term: "構造的型付け (Structural Typing)", def: "**形 (フィールド/メソッドの一致)** で型互換を判定。TS / Go interface。" },
+      { term: "公称的型付け (Nominal Typing)", def: "**型の名前** で互換を判定。形が同じでも名前が違えば別型。Java / Rust / C#。" },
+      { term: "ダックタイピング", def: "「アヒルのように歩き鳴くなら、それはアヒル」= 形さえ合えば使える、というランタイム版の構造的互換。" },
+    ],
     explanation:
       "**構造的型付け (Structural Typing)** — TypeScript / Go interface\n```ts\ntype Named = { name: string };\nclass Cat { constructor(public name: string) {} }\nconst x: Named = new Cat('tama'); // ✅ 形が一致\n```\n**公称的型付け (Nominal Typing)** — Java / Rust / C#\n名前で識別するので、形が同じでも別型になる。\n\n**TS で `T extends { id: string }` の意味**: 「T は **少なくとも** `id: string` を持っている」。他のプロパティがあっても OK。",
     references: [
@@ -352,6 +450,14 @@ export const QUESTIONS: Question[] = [
       { label: "`keyof typeof` の挙動" },
     ],
     correctIdx: 0,
+    glossary: [
+      { term: "Discriminated Union", def: "**判別タグ (discriminator)** を持つ union 型 (タグ付き union / 直和型)。タグの値を見て中身を絞れる。" },
+      { term: "判別タグ (discriminator)", def: "各バリアントが共通で持つ literal フィールド (`kind`, `type` など)。" },
+      { term: "narrowing", def: "TS が **コードの分岐内で型を絞り込む** こと。例: `if (s.kind === 'circle')` の中では `s.r` が使える。" },
+      { term: "literal 型", def: "`'circle'`, `42`, `true` のように **値そのもの** を型とする TS の機能。" },
+      { term: "代数的データ型 (ADT)", def: "Haskell/Rust の用語で、直和 (union) と直積 (record) を組み合わせた型。" },
+      { term: "exhaustive check (網羅性チェック)", def: "全バリアントを処理したか、`never` 型でコンパイル時に検証するテクニック。" },
+    ],
     explanation:
       "**Discriminated Union (DU) = 直和型 = 代数的データ型 (ADT)**。各バリアントが判別タグ (discriminator) を持ち、if/switch でタグをチェックすると、TS がブロック内で `s` を narrow する。\n\n網羅性チェック (exhaustive check) の書き方:\n```ts\nswitch (s.kind) {\n  case 'circle': return Math.PI * s.r * s.r;\n  case 'square': return s.size * s.size;\n  default:\n    const _exhaust: never = s; // 新バリアントで即コンパイルエラー\n}\n```",
     references: [
@@ -372,6 +478,12 @@ export const QUESTIONS: Question[] = [
       { label: "T は `string` 型に限定される" },
     ],
     correctIdx: 0,
+    glossary: [
+      { term: "ジェネリクス (Generics)", def: "**型を引数として受け取る** 関数/クラス。T, K, V などで表す。" },
+      { term: "T extends X", def: "型パラメータ T は X に **互換** でなければならない、という制約。" },
+      { term: "構造的型付け", def: "**形さえ合えば** 互換と判定する仕組み。「最低限 X を持っていれば OK、他のフィールドはあっても良い」。" },
+      { term: "exact type", def: "「指定したフィールドだけを持ち、他は禁止」型。TS にはデフォで存在しない。" },
+    ],
     explanation:
       "TS は **構造的型付け** なので、`extends { id: string }` は「最低限 `id: string` を持っていれば、他のプロパティは何があってもOK」。\n\n```ts\nconst user = { id: 'u1', name: 'Tsuyoshi', age: 35 };\ngetId(user); // ✅\n```\n「他プロパティ禁止」(=exact type) は TS にはデフォで存在しない。",
     references: [
@@ -392,6 +504,15 @@ export const QUESTIONS: Question[] = [
       { label: "`x as string` で narrow される (型アサーションは narrowing と等価)", detail: "as は安全性チェックを伴わない強制キャスト。narrowing とは別" },
     ],
     correctIdx: 2,
+    glossary: [
+      { term: "narrowing", def: "TS が分岐内で **型を絞り込む** こと。ランタイムチェックと型推論が連動する。" },
+      { term: "type guard", def: "narrowing を発動させる式や関数 (typeof / instanceof / `in` 演算子 / `x is T` の述語関数)。" },
+      { term: "typeof guard", def: "`typeof x === 'string'` のように JS の typeof 演算子を使った narrowing。" },
+      { term: "instanceof guard", def: "`x instanceof Foo` でクラスのインスタンス判定 → narrowing。" },
+      { term: "型アサーション (`as T`)", def: "「俺を信じろ」と型チェッカーに **強制的に型を主張** する。ランタイムチェックなし。narrowing **ではない**。" },
+      { term: "assertion function", def: "`function isFoo(x): asserts x is Foo` のように、述語が偽なら例外、真なら以降 narrow される関数。" },
+      { term: "ユーザー定義 type guard", def: "`function isFoo(x): x is Foo` の形。戻り値が true なら呼び出し側で narrow される。" },
+    ],
     explanation:
       "narrowing は **型レベルの推論** で、ランタイムチェックと連動する:\n- ✅ typeof guard / instanceof / `in` operator\n- ✅ Array.isArray / Discriminated Union のタグ比較\n- ✅ user-defined type guard (`function isFoo(x): x is Foo`)\n- ✅ assertion function (`asserts x is Foo`)\n\n一方 **型アサーション (`as Foo`)** は narrowing **ではない**:\n- 単に「型チェッカーに俺を信じろ」と言うだけ\n- ランタイムでの保証はゼロ。嘘をつくと実行時クラッシュ\n\n**実務の心得**: `as` は最終手段。type guard 関数か Discriminated Union を設計する方が安全。",
     references: [
@@ -412,6 +533,13 @@ export const QUESTIONS: Question[] = [
       { label: "`unknown`" },
     ],
     correctIdx: 1,
+    glossary: [
+      { term: "tsconfig", def: "TypeScript コンパイラの設定ファイル (`tsconfig.json`)。strict 系オプションをここで切り替える。" },
+      { term: "noUncheckedIndexedAccess", def: "配列やオブジェクトの **添字アクセスに `| undefined` を自動付与** する tsconfig オプション。安全側に倒す。" },
+      { term: "添字アクセス", def: "`arr[0]` や `obj['key']` のような取得。範囲外の場合は実行時に undefined が返る。" },
+      { term: "narrowing", def: "if/typeof などで型を絞ること。`if (x !== undefined)` でこの場合は `number` に絞れる。" },
+      { term: "strict mode (TS)", def: "`strict: true` で複数の型チェックを一括有効化する設定 (noImplicitAny, strictNullChecks など)。" },
+    ],
     explanation:
       "デフォルト TS は `arr[0]` を `number` と返すが、**実際は範囲外なら undefined になる**。\n\n`noUncheckedIndexedAccess: true` を有効にすると `T | undefined` になり、**実行時の真実と型が一致**する。代わりに narrowing しないと使えなくなる。\n\n**新規プロジェクトでは必ずONにすべき設定**。AIが書くコードも一気にバグが減る (添字アクセスを軽率にしなくなる)。",
     references: [

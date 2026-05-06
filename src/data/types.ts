@@ -26,6 +26,11 @@ export type QuestionOption = {
   detail?: string;
 };
 
+export type GlossaryEntry = {
+  term: string;
+  def: string;
+};
+
 type QuestionBase = {
   id: string;
   axisId: AxisId;
@@ -42,6 +47,8 @@ export type ChoiceQuestion = QuestionBase & {
   codeLang?: string;
   options: [QuestionOption, QuestionOption, QuestionOption];
   correctIdx: 0 | 1 | 2;
+  /** 用語ヒント。問題上の「📖 用語」ボタンで opt-in 表示。ペナルティなし */
+  glossary?: GlossaryEntry[];
 };
 
 export type CodeTest = {

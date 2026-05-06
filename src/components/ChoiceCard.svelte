@@ -19,13 +19,15 @@
 
   let chosen: number | null = $state(null);
   let revealing = $state(false);
+  let gaveUp = $state(false);
+  let glossaryOpen = $state(false);
   let cardEl: HTMLDivElement | undefined = $state();
   let xpFloat = $state<{ id: number; x: number; y: number; xp: number } | null>(null);
 
   let isCorrect = $derived(chosen !== null && chosen === question.correctIdx);
 
   function handleChoose(i: 0 | 1 | 2, ev: MouseEvent) {
-    if (chosen !== null) return;
+    if (chosen !== null || gaveUp) return;
     chosen = i;
     revealing = true;
     const correct = i === question.correctIdx;
@@ -42,13 +44,26 @@
     }
   }
 
+  function handleGiveUp() {
+    if (revealing || gaveUp) return;
+    gaveUp = true;
+    revealing = true;
+    if (cardEl) {
+      cardEl.classList.remove("fx-correct", "fx-wrong");
+      void cardEl.offsetWidth;
+      cardEl.classList.add("fx-wrong");
+    }
+  }
+
   function handleNext() {
-    if (chosen === null) return;
-    const correct = chosen === question.correctIdx;
+    if (!revealing) return;
+    const correct = !gaveUp && chosen !== null && chosen === question.correctIdx;
     const idx = chosen;
     chosen = null;
     revealing = false;
-    onAnswered(correct, idx as 0 | 1 | 2);
+    gaveUp = false;
+    glossaryOpen = false;
+    onAnswered(correct, idx === null ? undefined : (idx as 0 | 1 | 2));
   }
 
   function letterFor(i: number): string {
@@ -73,9 +88,43 @@
     </span>
   </header>
 
-  <h2 class="text-xl leading-relaxed font-medium mb-5" style="color: var(--color-text);">
+  <h2 class="text-xl leading-relaxed font-medium mb-4" style="color: var(--color-text);">
     {@html formatInline(question.prompt)}
   </h2>
+
+  {#if question.glossary && question.glossary.length > 0}
+    <div class="mb-5">
+      <button
+        class="text-xs px-3 py-1.5 rounded-full inline-flex items-center gap-1.5 transition-all hover:opacity-90 cursor-pointer"
+        style="background: var(--color-bg-elevated); color: var(--color-text-dim); border: 1px solid var(--color-grid);"
+        onclick={() => (glossaryOpen = !glossaryOpen)}
+        aria-expanded={glossaryOpen}
+      >
+        <span>📖 用語 ({question.glossary.length})</span>
+        <span class="font-mono text-[10px]">{glossaryOpen ? "▲" : "▼"}</span>
+      </button>
+      {#if glossaryOpen}
+        <dl
+          class="mt-3 p-4 rounded-xl text-sm space-y-2.5"
+          style="background: var(--color-bg-elevated); border: 1px dashed var(--color-grid);"
+        >
+          {#each question.glossary as g}
+            <div class="flex flex-col sm:flex-row sm:gap-4">
+              <dt
+                class="font-mono font-semibold shrink-0"
+                style="color: var(--color-accent-bright); min-width: 10rem;"
+              >
+                {g.term}
+              </dt>
+              <dd class="leading-relaxed" style="color: var(--color-text);">
+                {@html formatInline(g.def)}
+              </dd>
+            </div>
+          {/each}
+        </dl>
+      {/if}
+    </div>
+  {/if}
 
   <div class="space-y-2.5">
     {#each question.options as opt, i}
@@ -115,6 +164,18 @@
     {/each}
   </div>
 
+  {#if !revealing}
+    <div class="mt-4 flex justify-center">
+      <button
+        class="text-xs px-3 py-2 rounded-lg transition-all hover:opacity-80 cursor-pointer"
+        style="background: transparent; color: var(--color-text-dim); text-decoration: underline; text-underline-offset: 3px;"
+        onclick={handleGiveUp}
+      >
+        ❓ 答えがわからない (解説を見て再挑戦)
+      </button>
+    </div>
+  {/if}
+
   {#if revealing}
     <section
       class="mt-6 p-5 rounded-xl"
@@ -123,6 +184,8 @@
       <div class="flex items-center gap-2 mb-3 text-sm font-semibold">
         {#if isCorrect}
           <span style="color: var(--color-success);">◉ 正解</span>
+        {:else if gaveUp}
+          <span style="color: var(--color-warn);">◉ 解説 (パス・正解: {letterFor(question.correctIdx)})</span>
         {:else}
           <span style="color: var(--color-warn);">◉ 解説 (正解: {letterFor(question.correctIdx)})</span>
         {/if}
