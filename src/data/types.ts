@@ -39,6 +39,25 @@ type QuestionBase = {
   prompt: string;
   explanation: string;
   references?: Reference[];
+  /** 用語さえ難しい時の「座学」読み物。STUDY_GUIDES の id を指定 */
+  studyGuideIds?: string[];
+};
+
+export type StudyGuideSection = {
+  heading: string;
+  body: string;
+};
+
+export type StudyGuide = {
+  id: string;
+  title: string;
+  /** 1-2文の導入。何が学べるか */
+  intro: string;
+  /** 推定読了時間 (分) */
+  estimatedMin: number;
+  sections: StudyGuideSection[];
+  /** 信頼できる外部記事への導線 */
+  furtherReading?: Reference[];
 };
 
 export type ChoiceQuestion = QuestionBase & {

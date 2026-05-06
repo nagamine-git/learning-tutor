@@ -1,6 +1,8 @@
 <script lang="ts">
-  import type { ChoiceQuestion } from "../data/types";
+  import type { ChoiceQuestion, StudyGuide } from "../data/types";
   import { formatInline } from "../lib/fmt";
+  import { STUDY_GUIDES } from "../data/study-guides";
+  import StudyGuideModal from "./StudyGuideModal.svelte";
 
   interface Props {
     question: ChoiceQuestion;
@@ -21,10 +23,16 @@
   let revealing = $state(false);
   let gaveUp = $state(false);
   let glossaryOpen = $state(false);
+  let openedGuide: StudyGuide | null = $state(null);
   let cardEl: HTMLDivElement | undefined = $state();
   let xpFloat = $state<{ id: number; x: number; y: number; xp: number } | null>(null);
 
   let isCorrect = $derived(chosen !== null && chosen === question.correctIdx);
+  let availableGuides = $derived(
+    (question.studyGuideIds ?? [])
+      .map((id) => STUDY_GUIDES[id])
+      .filter((g): g is StudyGuide => g !== undefined),
+  );
 
   function handleChoose(i: 0 | 1 | 2, ev: MouseEvent) {
     if (chosen !== null || gaveUp) return;
@@ -92,38 +100,56 @@
     {@html formatInline(question.prompt)}
   </h2>
 
-  {#if question.glossary && question.glossary.length > 0}
-    <div class="mb-5">
-      <button
-        class="text-xs px-3 py-1.5 rounded-full inline-flex items-center gap-1.5 transition-all hover:opacity-90 cursor-pointer"
-        style="background: var(--color-bg-elevated); color: var(--color-text-dim); border: 1px solid var(--color-grid);"
-        onclick={() => (glossaryOpen = !glossaryOpen)}
-        aria-expanded={glossaryOpen}
-      >
-        <span>📖 用語 ({question.glossary.length})</span>
-        <span class="font-mono text-[10px]">{glossaryOpen ? "▲" : "▼"}</span>
-      </button>
-      {#if glossaryOpen}
-        <dl
-          class="mt-3 p-4 rounded-xl text-sm space-y-2.5"
-          style="background: var(--color-bg-elevated); border: 1px dashed var(--color-grid);"
+  {#if (question.glossary && question.glossary.length > 0) || availableGuides.length > 0}
+    <div class="mb-5 flex flex-wrap items-center gap-2">
+      {#if question.glossary && question.glossary.length > 0}
+        <button
+          class="text-xs px-3 py-1.5 rounded-full inline-flex items-center gap-1.5 transition-all hover:opacity-90 cursor-pointer"
+          style="background: var(--color-bg-elevated); color: var(--color-text-dim); border: 1px solid var(--color-grid);"
+          onclick={() => (glossaryOpen = !glossaryOpen)}
+          aria-expanded={glossaryOpen}
         >
-          {#each question.glossary as g}
-            <div class="flex flex-col sm:flex-row sm:gap-4">
-              <dt
-                class="font-mono font-semibold shrink-0"
-                style="color: var(--color-accent-bright); min-width: 10rem;"
-              >
-                {g.term}
-              </dt>
-              <dd class="leading-relaxed" style="color: var(--color-text);">
-                {@html formatInline(g.def)}
-              </dd>
-            </div>
-          {/each}
-        </dl>
+          <span>📖 用語 ({question.glossary.length})</span>
+          <span class="font-mono text-[10px]">{glossaryOpen ? "▲" : "▼"}</span>
+        </button>
       {/if}
+      {#each availableGuides as guide}
+        <button
+          class="text-xs px-3 py-1.5 rounded-full inline-flex items-center gap-1.5 transition-all hover:opacity-90 cursor-pointer"
+          style="background: var(--color-bg-elevated); color: var(--color-accent-bright); border: 1px solid var(--color-accent);"
+          onclick={() => (openedGuide = guide)}
+          title="基礎から座学で学ぶ ({guide.estimatedMin}分)"
+        >
+          <span>📚 {guide.title.split(" — ")[0]}</span>
+          <span class="font-mono text-[10px] opacity-60">{guide.estimatedMin}分</span>
+        </button>
+      {/each}
     </div>
+    {#if glossaryOpen && question.glossary && question.glossary.length > 0}
+      <dl
+        class="mb-5 p-4 rounded-xl text-sm space-y-2.5"
+        style="background: var(--color-bg-elevated); border: 1px dashed var(--color-grid);"
+      >
+        {#each question.glossary as g}
+          <div class="flex flex-col sm:flex-row sm:gap-4">
+            <dt
+              class="font-mono font-semibold shrink-0"
+              style="color: var(--color-accent-bright); min-width: 10rem;"
+            >
+              {g.term}
+            </dt>
+            <dd class="leading-relaxed" style="color: var(--color-text);">
+              {@html formatInline(g.def)}
+            </dd>
+          </div>
+        {/each}
+        {#if availableGuides.length > 0}
+          <div class="pt-3 mt-3 text-xs" style="border-top: 1px dashed var(--color-grid); color: var(--color-text-dim);">
+            🤔 用語さえ難しい時は、上の <strong style="color: var(--color-accent-bright);">📚 基礎学習</strong> ボタンから読み物を開いてみてください。
+          </div>
+        {/if}
+      </dl>
+    {/if}
   {/if}
 
   <div class="space-y-2.5">
@@ -225,4 +251,8 @@
   >
     +{xpFloat.xp} XP
   </div>
+{/if}
+
+{#if openedGuide}
+  <StudyGuideModal guide={openedGuide} onClose={() => (openedGuide = null)} />
 {/if}

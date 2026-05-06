@@ -18,6 +18,7 @@ export const QUESTIONS: Question[] = [
       { label: "凝集度とは関係ない (結合度の問題)" },
     ],
     correctIdx: 1,
+    studyGuideIds: ["cohesion-coupling", "solid"],
     glossary: [
       { term: "凝集度 (cohesion)", def: "**1つのモジュール内の要素**がどれくらい同じ目的に向かっているかの度合い。高いほど良い設計。" },
       { term: "結合度 (coupling)", def: "**モジュール同士の依存**の強さ。低いほど良い設計 (片方の変更が他に波及しない)。" },
@@ -45,6 +46,7 @@ export const QUESTIONS: Question[] = [
       { label: "Content Coupling (内部に踏み込む / 最悪)", detail: "推奨は Data Coupling のみ" },
     ],
     correctIdx: 2,
+    studyGuideIds: ["cohesion-coupling", "solid"],
     glossary: [
       { term: "結合度 (coupling)", def: "モジュール同士の依存の強さ。下に行くほど強く・悪い。" },
       { term: "Data Coupling", def: "引数で素の値だけを渡す。最も弱く理想形。" },
@@ -75,6 +77,7 @@ export const QUESTIONS: Question[] = [
       { label: "クラスは1つの責務しか持たない" },
     ],
     correctIdx: 0,
+    studyGuideIds: ["solid", "cohesion-coupling"],
     glossary: [
       { term: "DIP", def: "Dependency Inversion Principle = 依存性逆転の原則。SOLID の D。" },
       { term: "高レベルモジュール", def: "ビジネスルール側 (注文処理など)。" },
@@ -105,6 +108,7 @@ export const QUESTIONS: Question[] = [
       { label: "1ファイル1クラスにする" },
     ],
     correctIdx: 1,
+    studyGuideIds: ["solid", "cohesion-coupling"],
     glossary: [
       { term: "SRP", def: "Single Responsibility Principle = 単一責任の原則。SOLID の **S**。" },
       { term: "アクター (actor)", def: "そのモジュールに **変更を要求してくる人/役割** (経理・HR・マーケなど)。" },
@@ -131,6 +135,7 @@ export const QUESTIONS: Question[] = [
       { label: "継承木は深くするほど良い" },
     ],
     correctIdx: 0,
+    studyGuideIds: ["solid"],
     glossary: [
       { term: "OCP", def: "Open/Closed Principle = 開放/閉鎖原則。SOLID の O。" },
       { term: "拡張に対して開く", def: "新しい振る舞いを **追加** できる構造になっている。" },
@@ -158,6 +163,7 @@ export const QUESTIONS: Question[] = [
       { label: "メソッド名がキャメルケースとスネークケースで混ざっている" },
     ],
     correctIdx: 0,
+    studyGuideIds: ["solid"],
     glossary: [
       { term: "LSP", def: "Liskov Substitution Principle = リスコフの置換原則。SOLID の L。" },
       { term: "契約 (contract)", def: "メソッドが呼び出し側に約束する振る舞い (引数の制約・戻り値の保証)。" },
@@ -178,6 +184,7 @@ export const QUESTIONS: Question[] = [
     axisId: "G",
     subtopicId: "G4",
     difficulty: 4,
+    studyGuideIds: ["solid", "cohesion-coupling"],
     prompt:
       "if/else の連鎖になっている `processOrder` を **Strategy パターン** にリファクタしてください。\n\n`PaymentStrategy` インタフェースは定義済み。`createPaypalStrategy` / `createStripeStrategy` がそれぞれ `charge` を持つオブジェクトを返し、`processOrder(amount, strategy)` は `strategy.charge(amount)` を呼ぶだけ — そういう形を目指してください。\n\n💡 TypeScript の `interface` は **コンパイル時の型チェック専用** で、ランタイムでは消えます。実体は『`charge(amount)` を持つオブジェクト』という構造的互換 (= ダックタイピング)。",
     language: "typescript",
@@ -220,6 +227,7 @@ export const QUESTIONS: Question[] = [
       { label: "増加率に大小関係はない (定数倍違うだけ)" },
     ],
     correctIdx: 0,
+    studyGuideIds: ["big-o"],
     glossary: [
       { term: "Big O 記法", def: "「**入力サイズ N が大きくなった時、処理回数がどう増えるか**」だけを大雑把に表す書き方。10倍とか100倍といった定数倍の差は無視して **形** だけ見る。" },
       { term: "O(1)", def: "**N がいくつでも処理回数は変わらない** (常に1回ぶんで終わる)。例: 配列の添字アクセス `arr[3]` / ハッシュの `map.get(key)`。" },
@@ -250,6 +258,7 @@ export const QUESTIONS: Question[] = [
       { label: "平均 O(1) / 最悪 O(1)" },
     ],
     correctIdx: 0,
+    studyGuideIds: ["hash-map", "big-o"],
     glossary: [
       { term: "HashMap / HashTable", def: "キーから直接 **配列の添字を計算** して値を取り出すデータ構造。普通は 1回の計算で取れる (= **N に関係なく一定時間**)。JS の `Map`, Python の `dict`, Java の `HashMap`。" },
       { term: "ハッシュ関数", def: "任意のキー (文字列でも何でも) を **固定長の数値** に変換する関数。同じキーからは必ず同じ数値が出る。" },
@@ -278,6 +287,7 @@ export const QUESTIONS: Question[] = [
       { label: "O(N log N) 再ソート後に先頭" },
     ],
     correctIdx: 0,
+    studyGuideIds: ["big-o"],
     glossary: [
       { term: "二分探索 (binary search)", def: "**ソート済み配列** の真ん中を見て、目的の値が左右どちらにあるか判定 → さらに半分... を繰り返す探索。**N=1,024 でも10回、N=百万でも20回** で見つかる。" },
       { term: "単調性 (monotonicity)", def: "**一度条件 P を満たしたら、それ以降の要素も全部 P を満たす** 性質。例: 「予算 X 円以下で買える数量」は X が増えるほど単調に増える → 二分探索可。" },
@@ -305,6 +315,7 @@ export const QUESTIONS: Question[] = [
       { label: "配列だけで解ける問題ならDPの出番" },
     ],
     correctIdx: 1,
+    studyGuideIds: ["dp", "big-o"],
     glossary: [
       { term: "DP (動的計画法)", def: "Dynamic Programming。**一度計算した部分問題の答えを表に保存し、次に同じ部分問題が出たら計算せずに表から引く** 技法。例: フィボナッチ `fib(40)` を素朴な再帰で書くと約 **10億回** 関数呼び出しが必要だが、DP化すれば **40回** の足し算で済む。" },
       { term: "最適部分構造", def: "**部分問題の最適解を組み合わせると全体の最適解になる** 性質。例: 東京→大阪の最短ルートは「東京→名古屋の最短」+「名古屋→大阪の最短」を貼り合わせれば作れる。" },
@@ -335,6 +346,7 @@ export const QUESTIONS: Question[] = [
       { label: "O(log N) 二分探索" },
     ],
     correctIdx: 0,
+    studyGuideIds: ["big-o"],
     glossary: [
       { term: "未 sorted", def: "並び替えられていない (順序がバラバラの) 状態。" },
       { term: "情報理論的下限", def: "「これより速くは原理的に無理」という理論的な限界。例: 1度も見ていない要素が最小値かもしれないので、**最小値を確実に知るには全 N 要素を最低1回ずつ見る** 必要がある。" },
@@ -362,6 +374,7 @@ export const QUESTIONS: Question[] = [
       { label: "O(N²)" },
     ],
     correctIdx: 1,
+    studyGuideIds: ["big-o"],
     glossary: [
       { term: "計算量 (time complexity)", def: "**入力サイズに対する処理回数** のおおよその見積もり。Big O で表す (定数倍は無視)。" },
       { term: "ネストループ (入れ子ループ)", def: "for の中にさらに for が入っている構造。**外側 N 回 × 内側 M 回 = 合計 N×M 回** 処理が走る (掛け算)。" },
@@ -381,6 +394,7 @@ export const QUESTIONS: Question[] = [
     axisId: "A",
     subtopicId: "A4",
     difficulty: 4,
+    studyGuideIds: ["big-o"],
     prompt:
       "AI が以下の `findDuplicates` を生成してきた。これは **O(N³)** で激重。**O(N) 一発走査** で書き直してください。型は `number[] → number[]` を想定。",
     language: "typescript",
@@ -427,6 +441,7 @@ export const QUESTIONS: Question[] = [
       { label: "違いはなく、両方とも同じ意味論" },
     ],
     correctIdx: 1,
+    studyGuideIds: ["ts-type-system"],
     glossary: [
       { term: "型システム", def: "コンパイル時に値の整合性をチェックする仕組み。" },
       { term: "構造的型付け (Structural Typing)", def: "**形 (フィールド/メソッドの一致)** で型互換を判定。TS / Go interface。" },
@@ -453,6 +468,7 @@ export const QUESTIONS: Question[] = [
       { label: "`keyof typeof` の挙動" },
     ],
     correctIdx: 0,
+    studyGuideIds: ["ts-type-system"],
     glossary: [
       { term: "Discriminated Union", def: "**判別タグ (discriminator)** を持つ union 型 (タグ付き union / 直和型)。タグの値を見て中身を絞れる。" },
       { term: "判別タグ (discriminator)", def: "各バリアントが共通で持つ literal フィールド (`kind`, `type` など)。" },
@@ -481,6 +497,7 @@ export const QUESTIONS: Question[] = [
       { label: "T は `string` 型に限定される" },
     ],
     correctIdx: 0,
+    studyGuideIds: ["ts-type-system"],
     glossary: [
       { term: "ジェネリクス (Generics)", def: "**型を引数として受け取る** 関数/クラス。T, K, V などで表す。" },
       { term: "T extends X", def: "型パラメータ T は X に **互換** でなければならない、という制約。" },
@@ -507,6 +524,7 @@ export const QUESTIONS: Question[] = [
       { label: "`x as string` で narrow される (型アサーションは narrowing と等価)", detail: "as は安全性チェックを伴わない強制キャスト。narrowing とは別" },
     ],
     correctIdx: 2,
+    studyGuideIds: ["ts-type-system"],
     glossary: [
       { term: "narrowing", def: "TS が分岐内で **型を絞り込む** こと。ランタイムチェックと型推論が連動する。" },
       { term: "type guard", def: "narrowing を発動させる式や関数 (typeof / instanceof / `in` 演算子 / `x is T` の述語関数)。" },
@@ -536,6 +554,7 @@ export const QUESTIONS: Question[] = [
       { label: "`unknown`" },
     ],
     correctIdx: 1,
+    studyGuideIds: ["ts-type-system"],
     glossary: [
       { term: "tsconfig", def: "TypeScript コンパイラの設定ファイル (`tsconfig.json`)。strict 系オプションをここで切り替える。" },
       { term: "noUncheckedIndexedAccess", def: "配列やオブジェクトの **添字アクセスに `| undefined` を自動付与** する tsconfig オプション。安全側に倒す。" },
@@ -555,6 +574,7 @@ export const QUESTIONS: Question[] = [
     axisId: "B",
     subtopicId: "B3",
     difficulty: 4,
+    studyGuideIds: ["ts-type-system"],
     prompt:
       "**Discriminated Union を実コーディングで掴む**。\n\n認証 API の応答が `ok: true` か `ok: false` で形が変わる(成功時は `user`、失敗時は `error` を持つ)。\n`formatResponse(res)` を実装して、成功時は `\"Welcome, {name}\"`、失敗時は `\"Error: {message}\"` を返してください。型は narrow されているので `res.user` / `res.error` に **直接アクセスできる** ことを確認しながら書いてみて。",
     language: "typescript",

@@ -8,3 +8,4 @@ dist/
 coverage/
 .playwright-mcp/
 focus-*.png
+study-*.png

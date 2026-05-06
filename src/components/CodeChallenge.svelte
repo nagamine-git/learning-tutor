@@ -6,9 +6,11 @@
   import { javascript } from "@codemirror/lang-javascript";
   import { oneDark } from "@codemirror/theme-one-dark";
   import { syntaxHighlighting, defaultHighlightStyle, indentOnInput, bracketMatching } from "@codemirror/language";
-  import type { CodeQuestion } from "../data/types";
+  import type { CodeQuestion, StudyGuide } from "../data/types";
   import { formatInline } from "../lib/fmt";
   import { runCode, type RunOutcome } from "../lib/run-code";
+  import { STUDY_GUIDES } from "../data/study-guides";
+  import StudyGuideModal from "./StudyGuideModal.svelte";
 
   interface Props {
     question: CodeQuestion;
@@ -29,8 +31,15 @@
   let hintLevel = $state(0);
   let autoRun = $state(true);
   let testsExpanded = $state(false);
+  let openedGuide: StudyGuide | null = $state(null);
   let debounceTimer: ReturnType<typeof setTimeout> | undefined;
   let lastRunCode = "";
+
+  let availableGuides = $derived(
+    (question.studyGuideIds ?? [])
+      .map((id) => STUDY_GUIDES[id])
+      .filter((g): g is StudyGuide => g !== undefined),
+  );
 
   onMount(() => {
     if (!editorEl) return;
@@ -161,6 +170,22 @@
   <h2 class="text-xl leading-relaxed font-medium mb-4" style="color: var(--color-text);">
     {@html formatInline(question.prompt)}
   </h2>
+
+  {#if availableGuides.length > 0}
+    <div class="mb-4 flex flex-wrap items-center gap-2">
+      {#each availableGuides as guide}
+        <button
+          class="text-xs px-3 py-1.5 rounded-full inline-flex items-center gap-1.5 transition-all hover:opacity-90 cursor-pointer"
+          style="background: var(--color-bg-elevated); color: var(--color-accent-bright); border: 1px solid var(--color-accent);"
+          onclick={() => (openedGuide = guide)}
+          title="基礎から座学で学ぶ"
+        >
+          <span>📚 {guide.title.split(" — ")[0]}</span>
+          <span class="font-mono text-[10px] opacity-60">{guide.estimatedMin}分</span>
+        </button>
+      {/each}
+    </div>
+  {/if}
 
   <!-- TDD: 達成すべきテスト一覧を最初から見せる -->
   <details class="mb-3 rounded-lg overflow-hidden" style="background: var(--color-bg-elevated); border: 1px solid var(--color-grid);" bind:open={testsExpanded}>
@@ -317,4 +342,8 @@
   >
     +{xpFloat.xp} XP
   </div>
+{/if}
+
+{#if openedGuide}
+  <StudyGuideModal guide={openedGuide} onClose={() => (openedGuide = null)} />
 {/if}
